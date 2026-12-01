@@ -470,3 +470,20 @@ body.reserve [data-share], body.reserve [data-image], body.reserve [data-wa], bo
   .kit-sheet { box-shadow: none; border-radius: 0; max-width: none; width: 100%; height: 100vh; aspect-ratio: auto; padding: 0; }
   .view { animation: none !important; }
 }
+
+/* ============ Lot 4 : recherche, reprise ============ */
+a.icon-btn { text-decoration: none; }
+.topbar .icon-btn + .icon-btn { margin-left: -8px; }
+@media (min-width: 860px) { .topbar .topnav + .icon-btn { margin-left: 0; } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s, transform 0.2s var(--ease); }
+.chip:hover { border-color: color-mix(in srgb, var(--c, var(--accent)) 60%, var(--border)); transform: translateY(-1px); }
+.reprise { margin-top: 28px; display: grid; gap: 14px; border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.reprise-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.reprise-tete .eyebrow { margin-right: auto; }
+.resultats { display: grid; gap: 10px; margin-top: 8px; }
+.resultat { display: grid; gap: 4px; padding: 16px 18px; text-decoration: none; transition: border-color 0.2s, transform 0.2s var(--ease); }
+.resultat:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); transform: translateY(-2px); }
+.resultat .sub { color: var(--muted); font-size: 0.92rem; }
+.acc { scroll-margin-top: 90px; }
+.chips[hidden] { display: none; }

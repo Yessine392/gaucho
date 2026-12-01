@@ -104,6 +104,7 @@ function viewAccueil() {
       </div>
     </div>
 
+    ${carteReprise()}
     <div class="bento stagger">
       <a class="card tile tile-gradient span-4" href="#/sujet/${SUJETS[0].id}">
         <span class="tile-arrow">${icon("arrow", 16)}</span>
@@ -200,7 +201,7 @@ function viewSujets() {
         <button class="choice" type="button" data-choice="${s.id}" aria-pressed="${choisis.has(s.id)}" style="--c:${s.couleur}">
           <span class="check">${icon("check", 14)}</span>
           <span class="emoji" aria-hidden="true">${s.emoji}</span>
-          <strong>${esc(s.titre)}</strong>
+          <strong>${esc(s.titre)}${s.nouveau ? ' <span class="nouveau">nouveau</span>' : ""}</strong>
           <span class="sub">${esc(s.accroche)}</span>
         </button>`).join("")}
     </div>
@@ -350,7 +351,7 @@ function viewObjections() {
     </label>
     <div class="accordion stagger" id="acc">
       ${OBJECTIONS.map((o) => `
-        <details class="card acc" data-text="${esc((o.objection + " " + o.vrai + " " + o.reponse).toLowerCase())}">
+        <details class="card acc" id="obj-${o.id}" data-text="${esc((o.objection + " " + o.vrai + " " + o.reponse).toLowerCase())}">
           <summary>« ${esc(o.objection)} »</summary>
           <div class="acc-body">
             <div class="true"><b>Ce qui est vrai</b>${esc(o.vrai)}</div>
@@ -363,7 +364,9 @@ function viewObjections() {
   </section>`;
 }
 
-function bindObjections() {
+function bindObjections(id) {
+  const cible = id && document.getElementById(`obj-${id}`);
+  if (cible) { cible.open = true; requestAnimationFrame(() => cible.scrollIntoView({ block: "start" })); }
   const q = document.getElementById("q");
   const items = [...app.querySelectorAll(".acc")];
   q.addEventListener("input", () => {
@@ -447,6 +450,7 @@ function bindQuiz() {
     const choix = b.dataset.rep === "true";
     const juste = choix === item.reponse;
     if (juste) quizState.score++;
+    if (navigator.vibrate) navigator.vibrate(juste ? 12 : [10, 60, 10]);
     app.querySelectorAll("[data-rep]").forEach((x) => x.classList.add((x.dataset.rep === "true") === item.reponse ? "is-ok" : "is-ko"));
     document.getElementById("verdict").innerHTML = `
       <div class="verdict">
@@ -456,7 +460,11 @@ function bindQuiz() {
         ${srcLink(item.source)}
         <button class="btn btn-primary" type="button" id="next" style="justify-self:center;margin-top:8px">${quizState.i + 1 < QUIZ.length ? "Question suivante" : "Voir mon score"} →</button>
       </div>`;
-    document.getElementById("next").addEventListener("click", () => { quizState.i++; quizState.repondu = false; route(); });
+    document.getElementById("next").addEventListener("click", () => {
+      quizState.i++; quizState.repondu = false;
+      if (quizState.i >= QUIZ.length) store.set("quiz-score", { score: quizState.score, total: QUIZ.length });
+      route();
+    });
   }));
 }
 
@@ -1059,6 +1067,7 @@ function bindEntrainement() {
     const k = entrainement.ordre[entrainement.i];
     if (b.dataset.auto === "ok") entrainement.sues++; else entrainement.revoir.push(k);
     entrainement.i++;
+    if (entrainement.i >= entrainement.ordre.length) store.set("entrainement-score", { sues: entrainement.sues, total: entrainement.ordre.length });
     route();
   }));
 }
@@ -1118,7 +1127,7 @@ function viewNouveautes() {
 }
 
 // ---------- À propos, mentions légales, confidentialité ----------
-const CLES_LOCALES = ["sujets", "theme", "vu-nouveautes"];
+const CLES_LOCALES = ["sujets", "theme", "vu-nouveautes", "quiz-score", "entrainement-score"];
 function viewAPropos() {
   return `
   <section class="view">
@@ -1140,7 +1149,7 @@ function viewAPropos() {
       <div class="card">
         <div class="label"><span class="dot"></span>Confidentialité</div>
         <p>Aucun compte, aucun cookie, aucune mesure d'audience, aucune publicité. Les polices sont hébergées avec l'application : ton appareil ne contacte aucun service tiers tant que tu n'ouvres pas une source ou un lien de partage.</p>
-        <p style="margin-top:10px">Seuls ton choix de sujets, ton thème clair ou sombre et la dernière nouveauté vue sont gardés <b>sur ton appareil</b> (stockage local du navigateur). Rien n'est envoyé, et rien n'est enregistré sur la personne avec qui tu parles.</p>
+        <p style="margin-top:10px">Seuls ton choix de sujets, tes derniers scores au quiz et à l'entraînement, ton thème clair ou sombre et la dernière nouveauté vue sont gardés <b>sur ton appareil</b> (stockage local du navigateur). Rien n'est envoyé, et rien n'est enregistré sur la personne avec qui tu parles.</p>
         <div class="btn-row" style="margin-top:12px"><button class="btn btn-ghost" type="button" id="effacer">Effacer mes données locales</button></div>
       </div>
       <div class="card wide">
@@ -1164,10 +1173,84 @@ function bindAPropos() {
   });
 }
 
+// ---------- Reprendre sa préparation ----------
+function carteReprise() {
+  const sel = store.get("sujets", []).map((id) => SUJETS.find((s) => s.id === id)).filter(Boolean);
+  const quiz = store.get("quiz-score", null), train = store.get("entrainement-score", null);
+  if (!sel.length && !quiz && !train) return "";
+  const ids = sel.map((s) => s.id).join(",");
+  return `
+    <div class="card reprise">
+      <div class="reprise-tete"><span class="eyebrow">Ta préparation</span>${train ? `<span class="cd"><b>${train.sues}/${train.total}</b> objections maîtrisées</span>` : ""}${quiz ? `<span class="cd"><b>${quiz.score}/${quiz.total}</b> au vrai ou faux</span>` : ""}</div>
+      ${sel.length ? `<div class="chips">${sel.map((s) => `<a class="chip" href="#/sujet/${s.id}" style="--c:${s.couleur}">${s.emoji} ${esc(s.titre)}</a>`).join("")}</div>` : `<p class="muted-lead" style="margin:0">Choisis les sujets qui comptent pour la personne pour préparer ton argumentaire.</p>`}
+      <div class="btn-row">
+        ${sel.length ? `<a class="btn btn-primary" href="#/argumentaire">Reprendre ${icon("arrow", 18)}</a><a class="btn btn-ghost" href="#/table/${ids}">${icon("table", 18)} À table</a>` : `<a class="btn btn-primary" href="#/sujets">Choisir des sujets ${icon("arrow", 18)}</a>`}
+        <a class="btn btn-ghost" href="#/entrainement">${icon("flip", 18)} ${train && train.sues < train.total ? "Revoir les objections" : "S'entraîner"}</a>
+      </div>
+    </div>`;
+}
+
+// ---------- Recherche dans toute l'application ----------
+const sansAccent = (t) => String(t).toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+let indexRecherche = null;
+function construireIndex() {
+  if (indexRecherche) return indexRecherche;
+  indexRecherche = [
+    ...SUJETS.map((s) => ({ type: "Sujet", titre: `${s.emoji} ${s.titre}`, extrait: s.accroche, lien: `#/sujet/${s.id}`,
+      texte: [s.titre, s.accroche, s.question, s.constat, s.nuance, ...s.propositions, ...s.chiffres.map((c) => `${valeurTexte(c)} ${c.label}`)].join(" ") })),
+    ...OBJECTIONS.map((o) => ({ type: "Objection", titre: `« ${o.objection} »`, extrait: o.vrai, lien: `#/objections/${o.id}`, texte: [o.objection, o.vrai, o.reponse].join(" ") })),
+    ...QUIZ.map((q) => ({ type: "Vrai ou faux", titre: q.affirmation, extrait: `${q.reponse ? "Vrai" : "Faux"} : ${q.explication}`, lien: "#/quiz", texte: [q.affirmation, q.explication, q.nuance].join(" ") })),
+    ...HISTOIRE.map((h) => ({ type: `Histoire · ${h.annee}`, titre: h.titre, extrait: h.texte, lien: "#/histoire", texte: [h.annee, h.titre, h.texte, h.nuance || ""].join(" ") })),
+  ].map((x) => ({ ...x, norm: sansAccent(x.texte + " " + x.titre) }));
+  return indexRecherche;
+}
+
+function viewRecherche() {
+  return `
+  <section class="view">
+    <div class="page-head">
+      <span class="eyebrow">Recherche</span>
+      <h1>Trouver <span class="grad-text">le bon argument</span></h1>
+      <p class="lead">Dans tous les sujets, objections, questions du quiz et dates de l'histoire.</p>
+    </div>
+    <label class="search">
+      <span class="sr-only">Rechercher</span>
+      ${icon("search", 20)}
+      <input type="search" id="rq" placeholder="Loyer, SMIC, hôpital, police, héritage…" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="chips" id="suggestions">${["salaire", "impôts", "hôpital", "retraite", "immigration", "jeunes", "police"].map((m) => `<button class="chip" type="button" data-mot="${m}">${m}</button>`).join("")}</div>
+    <p class="small-note" id="rq-compte" aria-live="polite"></p>
+    <div class="resultats" id="resultats"></div>
+  </section>`;
+}
+
+function bindRecherche() {
+  const q = document.getElementById("rq");
+  const zone = document.getElementById("resultats"), compte = document.getElementById("rq-compte");
+  const chercher = () => {
+    const mots = sansAccent(q.value.trim()).split(/\s+/).filter((m) => m.length > 1);
+    document.getElementById("suggestions").hidden = mots.length > 0;
+    if (!mots.length) { zone.innerHTML = ""; compte.textContent = ""; return; }
+    const res = construireIndex().filter((x) => mots.every((m) => x.norm.includes(m)));
+    compte.textContent = res.length ? `${res.length} résultat${res.length > 1 ? "s" : ""}` : "Aucun résultat. Essaie un autre mot, ou un mot plus court.";
+    zone.innerHTML = res.slice(0, 30).map((x) => `
+      <a class="card resultat" href="${x.lien}">
+        <span class="eyebrow">${esc(x.type)}</span>
+        <strong>${esc(x.titre)}</strong>
+        <span class="sub">${esc(x.extrait.length > 160 ? x.extrait.slice(0, 157) + "…" : x.extrait)}</span>
+      </a>`).join("");
+  };
+  q.addEventListener("input", chercher);
+  app.querySelectorAll("[data-mot]").forEach((b) => b.addEventListener("click", () => { q.value = b.dataset.mot; chercher(); q.focus(); }));
+  const qs = new URLSearchParams(location.hash.split("?")[1] || "").get("q");
+  if (qs) { q.value = qs; chercher(); }
+  if (!premierChargement) setTimeout(() => q.focus({ preventScroll: true }), 50);
+}
+
 // ---------- Routeur ----------
 function route() {
   const hash = location.hash.replace(/^#\/?/, "");
-  const [page, param] = hash.split("/");
+  const [page, param] = hash.split("?")[0].split("/");
   const rendu = () => {
     let html, bind;
     switch (page) {
@@ -1180,7 +1263,8 @@ function route() {
       case "profil": html = viewProfil(param); bind = bindProfil; break;
       case "voter": html = viewVoter(); break;
       case "table": html = viewTable(param); bind = bindTable; break;
-      case "objections": html = viewObjections(); bind = bindObjections; break;
+      case "objections": html = viewObjections(); bind = () => bindObjections(param); break;
+      case "recherche": html = viewRecherche(); bind = bindRecherche; break;
       case "dialogue": html = viewDialogue(); break;
       case "quiz": html = viewQuiz(); bind = bindQuiz; break;
       case "histoire": html = viewHistoire(); break;

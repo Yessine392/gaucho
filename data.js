@@ -558,6 +558,7 @@ export const SUJETS = [
   },
   {
     id: "jeunes",
+    nouveau: true,
     emoji: "🎓",
     titre: "Jeunes",
     accroche: "Pouvoir étudier, se loger et démarrer sans galérer.",
@@ -580,6 +581,7 @@ export const SUJETS = [
   },
   {
     id: "independants",
+    nouveau: true,
     emoji: "🛠️",
     titre: "Indépendants et TPE",
     accroche: "Vivre de son métier, sans tout porter seul.",
@@ -726,6 +728,27 @@ export const QUIZ = [
     explication: "Les retours se comptent en centaines de foyers par an, pour des effets jugés « de faible ampleur ».",
     nuance: "Les départs existent aussi, et le départ d'un actionnaire principal peut peser sur son entreprise : l'exil fiscal est réel, mais limité.",
     source: "franceStrategieISF",
+  },
+  {
+    affirmation: "Les 18-29 ans sont moins souvent pauvres que l'ensemble de la population.",
+    reponse: false,
+    explication: "C'est l'inverse : 18,6 % des 18-29 ans vivent sous le seuil de pauvreté en 2024, contre 15,4 % pour l'ensemble de la population.",
+    nuance: "Le champ de l'Insee exclut les ménages dont la personne de référence est étudiante : la précarité des étudiants qui vivent seuls n'est pas dans ce chiffre.",
+    source: "inseePauvreteAge",
+  },
+  {
+    affirmation: "Un ancien artisan ou commerçant touche en moyenne une pension plus élevée que l'ensemble des retraités.",
+    reponse: false,
+    explication: "1 230 € brut par mois en moyenne fin 2020, contre 1 540 € pour l'ensemble des retraités.",
+    nuance: "Ce sont des données de 2020, et la moyenne cache de gros écarts : 1 380 € pour les hommes anciens artisans ou commerçants, 820 € pour les femmes.",
+    source: "inseeRetraitesNonSalaries",
+  },
+  {
+    affirmation: "En France, le milieu social pèse moins sur les résultats scolaires que dans la plupart des pays de l'OCDE.",
+    reponse: false,
+    explication: "Seuls 4 pays de l'OCDE ont un lien plus fort qu'en France entre le milieu social des élèves et leurs résultats en maths (PISA 2022).",
+    nuance: "La baisse du niveau touche presque toute l'OCDE, et l'écart entre bons et moins bons élèves n'est pas plus grand en France qu'ailleurs : c'est le poids de l'origine sociale qui fait exception.",
+    source: "hcspNiveauScolaire",
   },
 ];
 
@@ -879,6 +902,7 @@ export const RESERVE = [
 
 // Quoi de neuf : du plus récent au plus ancien. L'id sert au badge « nouveau ».
 export const NOUVEAUTES = [
+  { id: 5, date: "1er décembre 2026", titre: "Recherche et reprise", texte: "Une recherche dans tous les sujets, objections, questions du quiz et dates de l'histoire. L'accueil te propose de reprendre ta préparation là où tu l'as laissée. Trois nouvelles questions au vrai ou faux (jeunes, indépendants, école)." },
   { id: 4, date: "26 novembre 2026", titre: "Deux nouveaux sujets et l'entraînement", texte: "Sujets « Jeunes » et « Indépendants et TPE », objection « la gauche est laxiste », entraînement aux objections, fiche mémo, kit terrain, compte à rebours et rappel dans l'agenda, page « D'où vient ce chiffre » sur chaque donnée." },
   { id: 3, date: "26 novembre 2026", titre: "Un partage pensé pour la personne", texte: "Les liens partagés ouvrent une fiche écrite pour la personne qui la reçoit, avec ses sources et un lien pour vérifier son inscription. L'image de partage porte l'adresse, un QR code et la nuance complète." },
   { id: 2, date: "novembre 2026", titre: "Mode « À table » et portes d'entrée", texte: "Des fiches plein écran pour la discussion, quatre profils pour savoir par où commencer et une page pour aider à aller voter." },
